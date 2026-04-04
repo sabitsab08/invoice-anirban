@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Invoice Generator | Anirban Homeo Medical Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --primary:#2D5A27;--primary-light:#bcf0ae;--primary-mid:#a1d494;
+  --on-primary:#fff;--sec-container:#cbebce;--on-sec:#4f6b54;
+  --surface:#f9faf2;--surf-low:#f3f4ed;--surf-cont:#edefe7;
+  --surf-high:#e7e9e1;--surf-highest:#e2e3dc;--surf-white:#fff;
+  --on-surf:#191c18;--on-surf-var:#42493e;--outline:#72796e;--outline-var:#c2c9bb;
+  --error:#ba1a1a;--error-cont:#ffdad6;--tertiary:#094134;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--on-surf);min-height:100vh}
+.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;vertical-align:middle;
+  font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:var(--surf-white);
+  border-bottom:1px solid var(--outline-var);display:flex;align-items:center;
+  justify-content:space-between;padding:0 14px;gap:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:32px;height:32px;background:var(--primary);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.brand-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;color:var(--primary);line-height:1.2}
+.brand-sub{font-size:10px;color:var(--on-surf-var)}
+.actions{display:flex;align-items:center;gap:7px}
+.btn-icon{background:none;border:none;cursor:pointer;width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;color:var(--on-surf-var);transition:background .15s}
+.btn-icon:hover{background:var(--surf-cont)}
+.btn-primary{background:var(--primary);color:#fff;border:none;cursor:pointer;padding:8px 14px;
+  border-radius:9px;font-family:'Manrope',sans-serif;font-weight:700;font-size:12px;
+  display:flex;align-items:center;gap:5px;transition:opacity .15s;white-space:nowrap}
+.btn-primary:hover{opacity:.88}
+.btn-primary:active{transform:scale(.97)}
+.btn-outline{background:none;border:1.5px solid rgba(45,90,39,.3);color:var(--primary);cursor:pointer;
+  padding:7px 12px;border-radius:9px;font-family:'Manrope',sans-serif;font-weight:700;font-size:12px;
+  display:flex;align-items:center;gap:5px;transition:background .15s}
+.btn-outline:hover{background:rgba(188,240,174,.3)}
+.save-badge{display:none;align-items:center;gap:4px;font-size:10px;font-weight:700;
+  color:var(--on-surf-var);background:var(--surf-cont);padding:4px 10px;border-radius:999px}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:56px;bottom:0;width:214px;background:var(--surf-low);
+  border-right:1px solid var(--outline-var);display:flex;flex-direction:column;z-index:90;
+  transition:transform .25s ease}
+.sb-head{padding:16px 14px 12px;border-bottom:1px solid var(--outline-var)}
+.sb-head p{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--on-surf-var);margin-bottom:3px}
+.sb-invnum{font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;color:var(--primary)}
+.sb-nav{flex:1;padding:8px}
+.sb-nav a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;
+  font-size:13px;color:var(--on-surf-var);text-decoration:none;transition:background .15s,color .15s;margin-bottom:2px}
+.sb-nav a:hover{background:var(--surf-cont);color:var(--primary)}
+.sb-total{margin:8px;background:var(--surf-cont);border-radius:12px;padding:14px;text-align:center}
+.sb-total p{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--on-surf-var);margin-bottom:3px}
+.sb-amount{font-family:'Manrope',sans-serif;font-weight:800;font-size:22px;color:var(--primary)}
+.sb-dev{padding:10px 12px;text-align:center;font-size:9px;color:var(--on-surf-var);opacity:.55;line-height:1.8}
+.sb-dev strong{font-weight:700}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:89}
+
+/* MAIN */
+.main{margin-left:214px;padding-top:56px;min-height:100vh}
+.inner{max-width:840px;margin:0 auto;padding:22px 18px 100px}
+
+/* CARDS */
+.card{background:var(--surf-white);border-radius:18px;padding:20px;
+  border:1px solid rgba(194,201,187,.18);box-shadow:0 1px 4px rgba(0,0,0,.04);margin-bottom:16px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-left{display:flex;align-items:center;gap:9px}
+.card-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-g{background:var(--primary-light)}
+.icon-t{background:var(--sec-container)}
+.icon-d{background:rgba(9,65,52,.12)}
+h3.ct{font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:var(--on-surf)}
+
+/* BANNER */
+.banner{background:var(--primary);color:#fff;border-radius:18px;padding:20px 22px;
+  position:relative;overflow:hidden;margin-bottom:16px}
+.banner h2{font-family:'Manrope',sans-serif;font-weight:800;font-size:clamp(14px,3.5vw,20px);margin-bottom:5px}
+.banner p{font-size:12px;opacity:.8;line-height:1.75}
+.banner-ico{position:absolute;right:-14px;bottom:-14px;font-size:86px;opacity:.1;line-height:1}
+
+/* FORM */
+label.lbl{display:block;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.11em;color:var(--on-surf-var);margin-bottom:5px}
+.inp{width:100%;background:var(--surf-low);border:none;border-radius:9px;
+  padding:10px 12px;font-family:'Inter',sans-serif;font-size:13px;color:var(--on-surf);
+  outline:none;transition:box-shadow .15s;-webkit-appearance:none;appearance:none}
+.inp:focus{box-shadow:0 0 0 2px var(--primary)}
+.inp-disp{background:var(--surf-cont);border:1.5px dashed var(--outline-var);border-radius:9px;
+  padding:10px 12px;font-size:12px;color:var(--on-surf-var);display:flex;justify-content:space-between;align-items:center;font-family:monospace}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.span2{grid-column:span 2}
+
+/* MEDICINE TABLE */
+.med-header{display:grid;grid-template-columns:3fr 1.3fr 1.1fr 1.3fr 32px;gap:6px;
+  padding:0 8px;margin-bottom:5px}
+.med-header span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;color:var(--on-surf-var)}
+.med-row{display:grid;grid-template-columns:3fr 1.3fr 1.1fr 1.3fr 32px;gap:6px;
+  align-items:center;background:var(--surf-low);padding:10px 10px;border-radius:12px;
+  border:1px solid transparent;transition:all .15s;margin-bottom:7px}
+.med-row:hover{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.07);border-color:var(--outline-var)}
+.rname{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;
+  font-weight:600;font-size:13px;color:var(--primary);width:100%;padding:0}
+.rname::placeholder{color:rgba(66,73,62,.3);font-weight:400}
+.rprice{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;
+  font-size:13px;color:var(--on-surf);text-align:center;width:100%;padding:0}
+.qty-wrap{display:flex;align-items:center;background:var(--surf-cont);border-radius:7px;
+  overflow:hidden;border:1px solid var(--outline-var);width:fit-content;margin:0 auto}
+.qbtn{background:none;border:none;cursor:pointer;padding:4px 8px;color:var(--primary);
+  font-size:15px;font-weight:700;line-height:1;transition:background .15s}
+.qbtn:hover{background:var(--surf-high)}
+.qinp{background:transparent;border:none;outline:none;width:28px;text-align:center;
+  font-size:13px;font-weight:700;font-family:'Inter',sans-serif;padding:3px 0}
+.rsub{text-align:right;font-family:monospace;font-weight:700;font-size:13px;color:var(--on-surf)}
+.rdel{background:none;border:none;cursor:pointer;width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;color:var(--error);
+  opacity:0;transition:opacity .15s,background .15s}
+.med-row:hover .rdel{opacity:1}
+.rdel:hover{background:var(--error-cont)}
+.med-empty{border:2px dashed var(--outline-var);border-radius:12px;padding:28px;
+  text-align:center;font-size:13px;color:var(--on-surf-var);opacity:.6;display:none;line-height:2}
+
+/* DISCOUNT & TAX SECTION */
+.disc-sec{margin-top:18px;padding-top:18px;border-top:1px solid var(--outline-var)}
+.disc-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px}
+.tax-row{margin-top:14px;display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:center}
+
+/* BILLING */
+.sum-card{background:var(--primary);color:#fff;border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.sum-card h3{font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;
+  margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.srow{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px;opacity:.8}
+.srow.disc{color:var(--primary-mid);opacity:1;font-weight:600}
+.sdiv{border:none;border-top:1px solid rgba(255,255,255,.2);margin:11px 0}
+.stotal{display:flex;justify-content:space-between;align-items:flex-end}
+.stlbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;opacity:.6;margin-bottom:2px}
+.stamt{font-family:'Manrope',sans-serif;font-weight:800;font-size:26px}
+.sbgico{position:absolute;right:-14px;bottom:-14px;font-size:86px;opacity:.09;line-height:1}
+
+/* PAYMENT */
+.pay-card{background:var(--surf-white);border-radius:18px;padding:20px;
+  border:1px solid rgba(194,201,187,.18);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.sec-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--on-surf-var);margin-bottom:10px}
+.stabs{display:flex;background:var(--surf-highest);border-radius:10px;padding:3px;gap:2px}
+.stab{flex:1;padding:7px 4px;border:none;border-radius:8px;font-size:11px;font-weight:700;
+  cursor:pointer;background:none;color:var(--on-surf-var);transition:all .15s;font-family:'Inter',sans-serif}
+.stab.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.mopt{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;
+  border:2px solid transparent;background:var(--surf-low);cursor:pointer;
+  margin-bottom:7px;transition:border-color .15s,background .15s}
+.mopt.active{border-color:var(--primary);background:#fff}
+.mopt input{accent-color:var(--primary);width:14px;height:14px;flex-shrink:0}
+.mname{font-size:13px;font-weight:600;color:var(--on-surf)}
+.msub{font-size:10px;color:var(--on-surf-var)}
+.mico{color:var(--outline);font-size:18px;margin-left:auto}
+.mopt.active .mico{color:var(--primary)}
+
+/* GRIDS */
+.g2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* MOBILE NAV */
+.mnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--surf-white);border-top:1px solid var(--outline-var);
+  box-shadow:0 -2px 8px rgba(0,0,0,.07)}
+.mnav-inner{display:flex;align-items:stretch}
+.mni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:8px 4px;text-decoration:none;color:var(--on-surf-var);font-size:9px;font-weight:700;
+  border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;transition:color .15s}
+.mni:hover,.mni.pdf{color:var(--primary)}
+.mni .ms{font-size:21px}
+.mdevby{text-align:center;font-size:9px;color:var(--on-surf-var);opacity:.45;
+  padding:5px 8px;background:rgba(249,250,242,.95);backdrop-filter:blur(4px)}
+.mdevby strong{font-weight:700}
+
+/* FOOTER */
+.fnote{text-align:center;font-size:10px;font-style:italic;color:var(--on-surf-var);opacity:.45;padding:8px 0 4px}
+.fdev{text-align:center;font-size:10px;color:var(--on-surf-var);opacity:.5;padding:4px 0 16px}
+.fdev strong{font-weight:700}
+
+/* TOAST */
+#toast{position:fixed;bottom:78px;left:50%;transform:translate(-50%,10px);z-index:200;
+  background:var(--on-surf);color:var(--surface);font-size:12px;font-weight:600;
+  padding:9px 20px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .overlay.open{display:block}
+  .main{margin-left:0}
+  .mnav{display:block}
+  .inner{padding-bottom:120px}
+  .brand-sub{display:none}
+  .btn-outline{display:none}
+  .btn-primary span:last-child{display:none}
+  .med-header{display:none}
+  .med-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:8px}
+  .med-name-col{grid-column:span 2}
+  .rsub{text-align:left}
+  .rdel{opacity:1}
+  .disc-grid{grid-template-columns:1fr 1fr}
+  .disc-reason{grid-column:span 2}
+  .tax-row{grid-template-columns:1fr}
+  .bgrid,.g2col,.g2,.g3{grid-template-columns:1fr}
+  .span2{grid-column:span 1}
+}
+@media(min-width:769px){
+  .sidetoggle{display:none}
+}
+
+/* PRINT */
+@media print{
+  .topbar,.sidebar,.overlay,.mnav,#toast,.noprint{display:none!important}
+  .main{margin-left:0!important;padding-top:0!important}
+  body{background:#fff}
+  #print-area{display:block!important}
+  .inner{display:none}
+}
+#print-area{display:none}
+
+/* number input no arrows */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2342493e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+</style>
+</head>
+<body>
+
+<div id="toast">✓ Saved</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <button class="btn-icon sidetoggle" onclick="toggleSB()"><span class="ms">menu</span></button>
+    <div class="logo"><span class="ms msfill" style="font-size:17px">spa</span></div>
+    <div>
+      <div class="brand-name">Anirban Homeo</div>
+      <div class="brand-sub">Medical Center</div>
+    </div>
+  </div>
+  <div class="actions">
+    <div class="save-badge" id="save-badge"><span class="ms" style="font-size:13px">cloud_done</span> Saved</div>
+    <button class="btn-outline" id="new-btn" onclick="newInvoice()" style="display:none">
+      <span class="ms" style="font-size:13px">add</span> New
+    </button>
+    <button class="btn-icon" onclick="clearAll()" title="Clear"><span class="ms">delete_sweep</span></button>
+    <button class="btn-primary" onclick="generatePDF()">
+      <span class="ms" style="font-size:15px">picture_as_pdf</span>
+      <span>Download PDF</span>
+    </button>
+  </div>
+</header>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSB()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <p>Current Invoice</p>
+    <div class="sb-invnum" id="sb-invnum">#INV-2024-0001</div>
+  </div>
+  <nav class="sb-nav">
+    <a href="#s-details" onclick="closeSB()"><span class="ms" style="font-size:17px">receipt_long</span> Invoice Details</a>
+    <a href="#s-patient" onclick="closeSB()"><span class="ms" style="font-size:17px">person</span> Patient Info</a>
+    <a href="#s-medicine" onclick="closeSB()"><span class="ms" style="font-size:17px">medication</span> Medicines</a>
+    <a href="#s-payment" onclick="closeSB()"><span class="ms" style="font-size:17px">payments</span> Payment</a>
+  </nav>
+  <div class="sb-total">
+    <p>Total Due</p>
+    <div class="sb-amount" id="sb-total">৳0.00</div>
+  </div>
+  <div class="sb-dev">Developed by<br/><strong>নিপাতনে সিদ্ধ Softwares</strong><br/>Practice Management</div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="inner">
+
+    <!-- Banner -->
+    <div class="banner">
+      <h2>Anirban Homeo Medical Center</h2>
+      <p>Golapbagh Road, Kajir Dargah Jame Masjid, 60/KH Brahman Chiran<br/>
+         📞 01712085742 &nbsp;|&nbsp; ✉ ahamedeftekher@gmail.com</p>
+      <span class="ms msfill banner-ico">spa</span>
+    </div>
+
+    <!-- Invoice Details -->
+    <div class="card" id="s-details">
+      <div class="card-hd">
+        <div class="card-left">
+          <div class="card-icon icon-g"><span class="ms" style="color:var(--primary)">receipt_long</span></div>
+          <h3 class="ct">Invoice Details</h3>
+        </div>
+      </div>
+      <div class="g3">
+        <div>
+          <label class="lbl">Invoice Number</label>
+          <div class="inp-disp"><span id="inv-num">INV-2024-0001</span><span class="ms" style="font-size:13px;opacity:.4">lock</span></div>
+        </div>
+        <div>
+          <label class="lbl">Date</label>
+          <input id="inv-date" type="date" class="inp" onchange="saveData()"/>
+        </div>
+        <div>
+          <label class="lbl">Due Date</label>
+          <input id="inv-due" type="date" class="inp" onchange="saveData()"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient -->
+    <div class="card" id="s-patient">
+      <div class="card-hd">
+        <div class="card-left">
+          <div class="card-icon icon-t"><span class="ms" style="color:var(--on-sec)">person_search</span></div>
+          <h3 class="ct">Patient Information</h3>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:12px">
+        <div>
+          <label class="lbl">Patient Name</label>
+          <input id="patient-name" type="text" placeholder="Enter full name" class="inp" oninput="saveData()"/>
+        </div>
+        <div>
+          <label class="lbl">Mobile Number</label>
+          <input id="patient-mobile" type="text" placeholder="01XXXXXXXXX" class="inp" oninput="saveData()"/>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Reference Code / ID</label>
+        <div class="inp-disp"><span id="ref-code">REF-2024-0001</span><span class="ms" style="font-size:13px;opacity:.4">lock</span></div>
+      </div>
+    </div>
+
+    <!-- Medicine -->
+    <div class="card" id="s-medicine">
+      <div class="card-hd">
+        <div class="card-left">
+          <div class="card-icon icon-g"><span class="ms" style="color:var(--primary)">medication</span></div>
+          <h3 class="ct">Medicine Management</h3>
+        </div>
+        <button id="add-med-btn" onclick="addMedicine()" style="
+          display:flex;align-items:center;gap:6px;background:rgba(188,240,174,.45);
+          color:var(--primary);border:none;cursor:pointer;padding:8px 15px;
+          border-radius:9px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px">
+          <span class="ms">add_circle</span> Add Medicine
+        </button>
+      </div>
+
+      <div class="med-header">
+        <span>Remedy Name</span>
+        <span style="text-align:center">Unit Price (৳)</span>
+        <span style="text-align:center">Qty</span>
+        <span style="text-align:right">Subtotal</span>
+        <span></span>
+      </div>
+
+      <div id="med-rows"></div>
+
+      <div class="med-empty" id="med-empty">
+        <span class="ms msfill" style="font-size:30px;opacity:.35;display:block;margin-bottom:6px">medication_liquid</span>
+        No medicines added yet.<br/>Click "Add Medicine" above to begin.
+      </div>
+
+      <!-- Discount & Tax -->
+      <div class="disc-sec">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px">
+          <span class="ms" style="color:var(--primary)">sell</span>
+          <span style="font-family:'Manrope',sans-serif;font-weight:700;font-size:13px">Discount &amp; Tax Adjustments</span>
+        </div>
+        <div class="disc-grid">
+          <div>
+            <label class="lbl">Discount Type</label>
+            <select id="disc-type" class="inp" onchange="calcTotal();saveData()">
+              <option value="fixed">Fixed (৳)</option>
+              <option value="percent">Percent (%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Discount Value</label>
+            <input id="disc-val" type="number" value="0" min="0" step="0.01" class="inp" oninput="calcTotal();saveData()"/>
+          </div>
+          <div class="disc-reason">
+            <label class="lbl">Reason (optional)</label>
+            <input id="disc-reason" type="text" placeholder="e.g. Loyalty discount..." class="inp" oninput="saveData()"/>
+          </div>
+        </div>
+        <div class="tax-row">
+          <div>
+            <label class="lbl">Tax Rate (%)</label>
+            <input id="tax-percent" type="number" value="0" min="0" step="0.1" class="inp" oninput="calcTotal();saveData()" placeholder="e.g. 5 for 5%"/>
+          </div>
+          <div>
+            <label class="lbl">Tax Description (optional)</label>
+            <input id="tax-desc" type="text" placeholder="VAT / Service Tax" class="inp" oninput="saveData()"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing + Payment -->
+    <div class="bgrid" id="s-payment">
+      <div class="sum-card">
+        <h3><span class="ms">calculate</span> Billing Summary</h3>
+        <div class="srow"><span>Subtotal</span><span id="s-sub">৳0.00</span></div>
+        <div class="srow"><span id="tax-label">Tax</span><span id="s-tax">৳0.00</span></div>
+        <div class="srow disc"><span>Discount</span><span id="s-disc">-৳0.00</span></div>
+        <hr class="sdiv"/>
+        <div class="stotal">
+          <div><div class="stlbl">Total Payable</div><div style="font-size:11px;opacity:.65">Amount Due</div></div>
+          <div id="s-total" class="stamt">৳0.00</div>
+        </div>
+        <span class="ms msfill sbgico">medical_services</span>
+      </div>
+
+      <div class="pay-card">
+        <div class="sec-lbl">Payment Status</div>
+        <div class="stabs" style="margin-bottom:18px">
+          <button class="stab active" data-val="paid" onclick="selStatus(this)">Paid</button>
+          <button class="stab" data-val="pending" onclick="selStatus(this)">Pending</button>
+          <button class="stab" data-val="partial" onclick="selStatus(this)">Partial</button>
+        </div>
+        <div class="sec-lbl">Payment Method</div>
+        <div class="mopt active" id="m-cash" onclick="selMethod('cash',this)">
+          <input type="radio" name="pm" value="cash" checked/>
+          <div><div class="mname">Cash</div><div class="msub">Standard payment</div></div>
+          <span class="ms mico">payments</span>
+        </div>
+        <div class="mopt" id="m-mobile" onclick="selMethod('mobile',this)">
+          <input type="radio" name="pm" value="mobile"/>
+          <div><div class="mname">Mobile / Card</div><div class="msub">Digital processing</div></div>
+          <span class="ms mico">contactless</span>
+        </div>
+        <div class="mopt" id="m-bank" onclick="selMethod('bank',this)">
+          <input type="radio" name="pm" value="bank"/>
+          <div><div class="mname">Bank Transfer</div><div class="msub">Direct wire</div></div>
+          <span class="ms mico">account_balance</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-left">
+          <div class="card-icon icon-d"><span class="ms" style="color:var(--tertiary)">notes</span></div>
+          <h3 class="ct">Additional Notes</h3>
+        </div>
+      </div>
+      <textarea id="inv-notes" rows="3" placeholder="Care instructions, follow-up notes..." class="inp" style="resize:none" oninput="saveData()"></textarea>
+    </div>
+
+    <div class="fnote">"Healing through nature, guided by science." — Anirban Homeo Medical Center</div>
+    <div class="fdev">Developed by <strong>নিপাতনে সিদ্ধ Softwares</strong> &nbsp;|&nbsp; Professional Practice Management Solutions</div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mnav noprint">
+  <div class="mdevby">Developed by <strong>নিপাতনে সিদ্ধ Softwares</strong></div>
+  <div class="mnav-inner">
+    <a href="#s-details" class="mni" onclick="closeSB()"><span class="ms">receipt_long</span>Invoice</a>
+    <a href="#s-patient" class="mni" onclick="closeSB()"><span class="ms">person</span>Patient</a>
+    <a href="#s-medicine" class="mni" onclick="closeSB()"><span class="ms">medication</span>Medicines</a>
+    <a href="#s-payment" class="mni" onclick="closeSB()"><span class="ms">payments</span>Payment</a>
+    <button class="mni pdf" onclick="generatePDF()">
+      <span class="ms msfill">picture_as_pdf</span>PDF
+    </button>
+  </div>
+</nav>
+
+<div id="print-area"></div>
+
+<script>
+// STATE
+var meds = [];
+var counter = 1;
+var pStatus = 'paid';
+var pMethod = 'cash';
+
+// INIT
+document.addEventListener('DOMContentLoaded', function() {
+  var nc = localStorage.getItem('ahmc_next');
+  if (nc) { counter = parseInt(nc)||1; localStorage.removeItem('ahmc_next'); }
+  else {
+    try { var s = localStorage.getItem('ahmc_inv'); if(s){ var d=JSON.parse(s); if(d.counter) counter=d.counter; } } catch(e){}
+  }
+  updInvNum();
+  loadData();
+  setDates();
+  renderMeds();
+  calcTotal();
+  document.getElementById('new-btn').style.display = 'flex';
+});
+
+function setDates() {
+  var t = new Date().toISOString().split('T')[0];
+  var d2 = new Date(); d2.setDate(d2.getDate()+14);
+  var t2 = d2.toISOString().split('T')[0];
+  var id = document.getElementById('inv-date');
+  var dd = document.getElementById('inv-due');
+  if (id && !id.value) id.value = t;
+  if (dd && !dd.value) dd.value = t2;
+}
+
+function updInvNum() {
+  var yr = new Date().getFullYear();
+  var n = String(counter).padStart(4,'0');
+  var invn = 'INV-'+yr+'-'+n;
+  var el1=document.getElementById('inv-num'); if(el1) el1.textContent=invn;
+  var el2=document.getElementById('sb-invnum'); if(el2) el2.textContent='#'+invn;
+  var el3=document.getElementById('ref-code'); if(el3) el3.textContent='REF-'+yr+'-'+n;
+}
+
+// ADD MEDICINE - FIXED
+function addMedicine() {
+  var newMed = { id: Date.now(), name: '', price: '', qty: 1 };
+  meds.push(newMed);
+  renderMeds();
+  calcTotal();
+  saveData();
+}
+
+function removeMed(id) {
+  meds = meds.filter(function(m){ return m.id !== id; });
+  renderMeds();
+  calcTotal();
+  saveData();
+}
+
+function upd(id, field, val) {
+  var m = null;
+  for (var i=0; i<meds.length; i++) { if(meds[i].id===id){m=meds[i];break;} }
+  if (!m) return;
+  if (field==='qty') m.qty = Math.max(1, parseInt(val)||1);
+  else if (field==='price') m.price = val;
+  else m[field] = val;
+  var cell = document.getElementById('sub-'+id);
+  if (cell) cell.textContent = '৳'+((parseFloat(m.price)||0)*(parseInt(m.qty)||1)).toFixed(2);
+  calcTotal();
+  saveData();
+}
+
+function chgQty(id, delta) {
+  var m = null;
+  for (var i=0; i<meds.length; i++) { if(meds[i].id===id){m=meds[i];break;} }
+  if (!m) return;
+  m.qty = Math.max(1, (parseInt(m.qty)||1)+delta);
+  var inp = document.getElementById('qi-'+id); if(inp) inp.value=m.qty;
+  var cell = document.getElementById('sub-'+id);
+  if (cell) cell.textContent = '৳'+((parseFloat(m.price)||0)*m.qty).toFixed(2);
+  calcTotal();
+  saveData();
+}
+
+function renderMeds() {
+  var cont = document.getElementById('med-rows');
+  var emp = document.getElementById('med-empty');
+  if (!cont) return;
+  cont.innerHTML = '';
+  if (meds.length === 0) { emp.style.display='block'; return; }
+  emp.style.display = 'none';
+
+  for (var i=0; i<meds.length; i++) {
+    (function(med) {
+      var sub = ((parseFloat(med.price)||0)*(parseInt(med.qty)||1)).toFixed(2);
+      
+      var row = document.createElement('div');
+      row.className = 'med-row';
+      row.setAttribute('data-id', med.id);
+
+      // Name cell (only remedy name, no potency)
+      var nameCol = document.createElement('div');
+      nameCol.className = 'med-name-col';
+
+      var nameInp = document.createElement('input');
+      nameInp.type = 'text';
+      nameInp.className = 'rname';
+      nameInp.placeholder = 'Remedy name...';
+      nameInp.value = med.name || '';
+      nameInp.oninput = (function(mid){ return function(){ upd(mid,'name',this.value); }; })(med.id);
+      nameCol.appendChild(nameInp);
+
+      // Price cell
+      var priceCol = document.createElement('div');
+      priceCol.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:4px';
+      var tk = document.createElement('span');
+      tk.style.cssText = 'font-size:11px;color:var(--on-surf-var)';
+      tk.textContent = '৳';
+      var priceInp = document.createElement('input');
+      priceInp.type = 'number';
+      priceInp.className = 'rprice';
+      priceInp.placeholder = '0.00';
+      priceInp.value = med.price || '';
+      priceInp.min = '0'; priceInp.step = '0.01';
+      priceInp.style.width = '75px';
+      priceInp.oninput = (function(mid){ return function(){ upd(mid,'price',this.value); }; })(med.id);
+      priceCol.appendChild(tk);
+      priceCol.appendChild(priceInp);
+
+      // Qty cell
+      var qtyCol = document.createElement('div');
+      qtyCol.style.cssText = 'display:flex;justify-content:center';
+      var qw = document.createElement('div');
+      qw.className = 'qty-wrap';
+      var qm = document.createElement('button');
+      qm.className = 'qbtn'; qm.type = 'button'; qm.textContent = '−';
+      qm.onclick = (function(mid){ return function(){ chgQty(mid,-1); }; })(med.id);
+      var qi = document.createElement('input');
+      qi.type = 'number'; qi.className = 'qinp'; qi.id = 'qi-'+med.id;
+      qi.value = med.qty; qi.min = '1';
+      qi.oninput = (function(mid){ return function(){ upd(mid,'qty',this.value); }; })(med.id);
+      var qp = document.createElement('button');
+      qp.className = 'qbtn'; qp.type = 'button'; qp.textContent = '+';
+      qp.onclick = (function(mid){ return function(){ chgQty(mid,1); }; })(med.id);
+      qw.appendChild(qm); qw.appendChild(qi); qw.appendChild(qp);
+      qtyCol.appendChild(qw);
+
+      // Subtotal cell
+      var subCell = document.createElement('div');
+      subCell.className = 'rsub'; subCell.id = 'sub-'+med.id;
+      subCell.textContent = '৳'+sub;
+
+      // Delete cell
+      var delCell = document.createElement('div');
+      delCell.style.cssText = 'display:flex;justify-content:flex-end';
+      var delBtn = document.createElement('button');
+      delBtn.className = 'rdel'; delBtn.type = 'button';
+      delBtn.innerHTML = '<span class="ms" style="font-size:17px">delete_outline</span>';
+      delBtn.onclick = (function(mid){ return function(){ removeMed(mid); }; })(med.id);
+      delCell.appendChild(delBtn);
+
+      row.appendChild(nameCol);
+      row.appendChild(priceCol);
+      row.appendChild(qtyCol);
+      row.appendChild(subCell);
+      row.appendChild(delCell);
+      cont.appendChild(row);
+    })(meds[i]);
+  }
+}
+
+// CALC - with custom tax percentage
+function calcTotal() {
+  var sub = 0;
+  for (var i=0; i<meds.length; i++) sub += (parseFloat(meds[i].price)||0)*(parseInt(meds[i].qty)||1);
+  
+  var taxPercent = parseFloat((document.getElementById('tax-percent')||{value:0}).value) || 0;
+  var tax = sub * (taxPercent / 100);
+  
+  var dt = document.getElementById('disc-type');
+  var dv = parseFloat((document.getElementById('disc-val')||{value:0}).value)||0;
+  var disc = (dt&&dt.value==='percent') ? sub*dv/100 : dv;
+  var total = Math.max(0, sub+tax-disc);
+  
+  var taxDesc = (document.getElementById('tax-desc')||{value:'Tax'}).value;
+  var taxLabel = taxDesc && taxDesc.trim() !== '' ? taxDesc : 'Tax';
+  var taxLabelEl = document.getElementById('tax-label');
+  if(taxLabelEl) taxLabelEl.textContent = taxLabel + ' (' + taxPercent + '%)';
+  
+  function st(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+  st('s-sub','৳'+sub.toFixed(2));
+  st('s-tax','৳'+tax.toFixed(2));
+  st('s-disc','-৳'+disc.toFixed(2));
+  st('s-total','৳'+total.toFixed(2));
+  st('sb-total','৳'+total.toFixed(2));
+}
+
+// PAYMENT UI
+function selStatus(btn) {
+  document.querySelectorAll('.stab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  pStatus = btn.getAttribute('data-val');
+  saveData();
+}
+function selMethod(val, el) {
+  ['cash','mobile','bank'].forEach(function(v){
+    var lbl = document.getElementById('m-'+v);
+    if (lbl) {
+      lbl.classList.remove('active');
+      var inp = lbl.querySelector('input'); if(inp) inp.checked=false;
+    }
+  });
+  el.classList.add('active');
+  var inp2 = el.querySelector('input'); if(inp2) inp2.checked=true;
+  pMethod = val;
+  saveData();
+}
+
+// SIDEBAR
+function toggleSB(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSB(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// LOCALSTORAGE
+var saveTimer;
+function saveData() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    var data = {
+      counter: counter,
+      invDate: (document.getElementById('inv-date')||{value:''}).value,
+      invDue: (document.getElementById('inv-due')||{value:''}).value,
+      patName: (document.getElementById('patient-name')||{value:''}).value,
+      patMobile: (document.getElementById('patient-mobile')||{value:''}).value,
+      dType: (document.getElementById('disc-type')||{value:'fixed'}).value,
+      dVal: (document.getElementById('disc-val')||{value:'0'}).value,
+      dReason: (document.getElementById('disc-reason')||{value:''}).value,
+      taxPercent: (document.getElementById('tax-percent')||{value:'0'}).value,
+      taxDesc: (document.getElementById('tax-desc')||{value:''}).value,
+      notes: (document.getElementById('inv-notes')||{value:''}).value,
+      meds: meds, pStatus: pStatus, pMethod: pMethod
+    };
+    localStorage.setItem('ahmc_inv', JSON.stringify(data));
+    showBadge();
+  }, 350);
+}
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem('ahmc_inv');
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    function sv(id,v){ if(v!==undefined&&v!==null&&v!==''){var e=document.getElementById(id);if(e)e.value=v;}}
+    sv('inv-date',d.invDate); sv('inv-due',d.invDue);
+    sv('patient-name',d.patName); sv('patient-mobile',d.patMobile);
+    sv('disc-type',d.dType); sv('disc-val',d.dVal);
+    sv('disc-reason',d.dReason); sv('inv-notes',d.notes);
+    sv('tax-percent',d.taxPercent); sv('tax-desc',d.taxDesc);
+    if (d.meds && Array.isArray(d.meds)) meds = d.meds;
+    if (d.pStatus) {
+      pStatus = d.pStatus;
+      document.querySelectorAll('.stab').forEach(function(b){
+        b.classList.toggle('active', b.getAttribute('data-val')===pStatus);
+      });
+    }
+    if (d.pMethod) {
+      pMethod = d.pMethod;
+      ['cash','mobile','bank'].forEach(function(v){
+        var lbl = document.getElementById('m-'+v);
+        if (lbl) {
+          lbl.classList.toggle('active', v===pMethod);
+          var inp = lbl.querySelector('input'); if(inp) inp.checked=(v===pMethod);
+        }
+      });
+    }
+  } catch(e){ console.warn('load err',e); }
+}
+
+function newInvoice() {
+  if (!confirm('Start a new invoice? Current data will be cleared.')) return;
+  try {
+    var hist = JSON.parse(localStorage.getItem('ahmc_hist')||'[]');
+    var cur = JSON.parse(localStorage.getItem('ahmc_inv')||'{}');
+    if (cur.meds && cur.meds.length) hist.push(cur);
+    localStorage.setItem('ahmc_hist', JSON.stringify(hist.slice(-50)));
+  } catch(e){}
+  localStorage.setItem('ahmc_next', String(counter+1));
+  localStorage.removeItem('ahmc_inv');
+  location.reload();
+}
+
+function clearAll() {
+  if (!confirm('Clear all data on this invoice?')) return;
+  localStorage.removeItem('ahmc_inv');
+  location.reload();
+}
+
+var badgeT;
+function showBadge() {
+  var b = document.getElementById('save-badge');
+  if (!b) return;
+  b.style.display = 'flex';
+  clearTimeout(badgeT);
+  badgeT = setTimeout(function(){ b.style.display='none'; }, 2000);
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.opacity='1'; t.style.transform='translate(-50%,0)';
+  setTimeout(function(){ t.style.opacity='0'; t.style.transform='translate(-50%,10px)'; }, 2500);
+}
+
+// PDF / PRINT - FIXED
+function generatePDF() {
+  var invNum = (document.getElementById('inv-num')||{textContent:''}).textContent;
+  var patName = (document.getElementById('patient-name')||{value:''}).value || 'Patient';
+  var patMobile = (document.getElementById('patient-mobile')||{value:''}).value;
+  var refCode = (document.getElementById('ref-code')||{textContent:''}).textContent;
+  var dateVal = (document.getElementById('inv-date')||{value:''}).value;
+  var dueVal = (document.getElementById('inv-due')||{value:''}).value;
+  var notes = (document.getElementById('inv-notes')||{value:''}).value;
+  var dType = (document.getElementById('disc-type')||{value:'fixed'}).value;
+  var dVal = parseFloat((document.getElementById('disc-val')||{value:'0'}).value)||0;
+  var dReason = (document.getElementById('disc-reason')||{value:''}).value;
+  var taxPercent = parseFloat((document.getElementById('tax-percent')||{value:'0'}).value)||0;
+  var taxDesc = (document.getElementById('tax-desc')||{value:'Tax'}).value || 'Tax';
+
+  function fmtD(v){ return v?new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}):'—'; }
+  var sub=0;
+  for(var i=0;i<meds.length;i++) sub+=(parseFloat(meds[i].price)||0)*(parseInt(meds[i].qty)||1);
+  var tax=sub*(taxPercent/100);
+  var disc=dType==='percent'?sub*dVal/100:dVal;
+  var total=Math.max(0,sub+tax-disc);
+
+  var mrows='';
+  if (meds.length===0) {
+    mrows='<tr><td colspan="4" style="padding:20px;text-align:center;color:#bbb">No medicines prescribed</td></tr>';
+  } else {
+    for(var j=0;j<meds.length;j++){
+      var m=meds[j];
+      var ms=((parseFloat(m.price)||0)*(parseInt(m.qty)||1)).toFixed(2);
+      mrows+='<tr style="background:'+(j%2===0?'#f9faf2':'#fff')+'">'
+        +'<td style="padding:10px 12px"><strong style="color:#1a1a1a">'+(m.name||'—')+'</strong></td>'
+        +'<td style="padding:10px 12px;text-align:center">৳'+(parseFloat(m.price)||0).toFixed(2)+'</td>'
+        +'<td style="padding:10px 12px;text-align:center">'+m.qty+'</td>'
+        +'<td style="padding:10px 12px;text-align:right;font-weight:700;color:#2D5A27">৳'+ms+'</td>'
+        +'</tr>';
+    }
+  }
+
+  var scMap={paid:'#e8f5e9|#2D5A27',pending:'#fff3e0|#c84b00',partial:'#e3f2fd|#1565c0'};
+  var sc=(scMap[pStatus]||'#e8f5e9|#2D5A27').split('|');
+
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8">'
+    +'<title>Invoice '+invNum+'</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>'
+    +'<style>'
+    +'*{box-sizing:border-box;margin:0;padding:0}'
+    +'body{font-family:Inter,sans-serif;background:#f5f5f0;color:#191c18;font-size:13px}'
+    +'.page{max-width:760px;margin:20px auto;background:#fff;border-radius:16px;padding:44px;box-shadow:0 4px 24px rgba(0,0,0,.08)}'
+    +'.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #2D5A27;padding-bottom:22px;margin-bottom:26px}'
+    +'.lw{display:flex;align-items:center;gap:12px}'
+    +'.lb{width:44px;height:44px;background:#2D5A27;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}'
+    +'.cn{font-family:Manrope,sans-serif;font-weight:800;font-size:19px;color:#2D5A27;margin-bottom:4px}'
+    +'.ci{font-size:11px;color:#666;line-height:1.85}'
+    +'.ib{text-align:right;background:#f9faf2;border-radius:11px;padding:14px 18px}'
+    +'.in{font-family:Manrope,sans-serif;font-weight:800;font-size:16px;color:#2D5A27;margin-bottom:7px}'
+    +'.ir{display:flex;justify-content:space-between;gap:16px;font-size:11px;color:#555;margin-bottom:3px}'
+    +'.ir span:first-child{color:#999}'
+    +'.stmp{display:inline-block;background:'+sc[0]+';color:'+sc[1]+';border:1.5px solid '+sc[1]+';border-radius:5px;padding:3px 11px;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.09em;margin-top:7px}'
+    +'.ptitle{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#999;margin-bottom:7px}'
+    +'.pc{background:#f9faf2;border-radius:11px;padding:15px;margin-bottom:26px}'
+    +'.pn{font-family:Manrope,sans-serif;font-weight:700;font-size:15px;margin-bottom:4px}'
+    +'.pi{font-size:12px;color:#666;line-height:1.75}'
+    +'table{width:100%;border-collapse:collapse;margin-bottom:20px}'
+    +'thead{background:#2D5A27}'
+    +'thead th{padding:9px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#fff}'
+    +'thead th:nth-child(2),thead th:nth-child(3){text-align:center}'
+    +'thead th:last-child{text-align:right}'
+    +'tbody tr{border-bottom:1px solid #f0f0f0}'
+    +'.tots{display:flex;justify-content:flex-end;margin-bottom:20px}'
+    +'.tb{width:270px;border:1.5px solid #e5e5e5;border-radius:11px;overflow:hidden}'
+    +'.tr{display:flex;justify-content:space-between;padding:9px 14px;font-size:12px;border-bottom:1px solid #f0f0f0}'
+    +'.tfin{background:#2D5A27;color:#fff;font-family:Manrope,sans-serif;font-weight:800;font-size:15px;border:none}'
+    +'.bads{display:flex;gap:7px;margin-bottom:20px}'
+    +'.bad{padding:4px 13px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;border:1.5px solid}'
+    +'.nb{background:#f9faf2;border-radius:10px;padding:14px;margin-bottom:20px;font-size:12px;color:#444;line-height:1.7}'
+    +'.ft{display:flex;justify-content:space-between;align-items:flex-end;padding-top:18px;border-top:1px solid #eee}'
+    +'.fl{font-size:11px;color:#aaa;font-style:italic}'
+    +'.fr{font-size:10px;color:#ccc;text-align:right}'
+    +'.fr strong{color:#2D5A27}'
+    +'@media print{body{background:#fff}.page{margin:0;border-radius:0;box-shadow:none;padding:32px}}'
+    +'</style></head><body>'
+    +'<div class="page">'
+    +'<div class="hdr">'
+    +'<div class="lw"><div class="lb">🌿</div>'
+    +'<div><div class="cn">Anirban Homeo Medical Center</div>'
+    +'<div class="ci">Golapbagh Road, Kajir Dargah Jame Masjid<br>60/KH Brahman Chiran<br>📞 01712085742 &nbsp;|&nbsp; ✉ ahamedeftekher@gmail.com</div></div></div>'
+    +'<div class="ib"><div class="in">'+invNum+'</div>'
+    +'<div class="ir"><span>Date</span><strong>'+fmtD(dateVal)+'</strong></div>'
+    +'<div class="ir"><span>Due</span><strong>'+fmtD(dueVal)+'</strong></div>'
+    +'<div><span class="stmp">'+pStatus.toUpperCase()+'</span></div></div></div>'
+    +'<div class="ptitle">Patient Information</div>'
+    +'<div class="pc"><div class="pn">'+escH(patName)+'</div>'
+    +'<div class="pi">'+(patMobile?'📱 '+escH(patMobile)+'<br>':'')+'🔖 '+escH(refCode)+'</div></div>'
+    +'<div class="ptitle">Medicines Prescribed</div>'
+    +'<table><thead><tr>'
+    +'<th>Remedy Name</th>'
+    +'<th style="text-align:center">Unit Price</th>'
+    +'<th style="text-align:center">Qty</th>'
+    +'<th style="text-align:right">Subtotal</th>'
+    +'</tr></thead><tbody>'+mrows+'</tbody></table>'
+    +'<div class="tots"><div class="tb">'
+    +'<div class="tr"><span>Subtotal</span><span>৳'+sub.toFixed(2)+'</span></div>'
+    +'<div class="tr"><span>'+escH(taxDesc)+' ('+taxPercent+'%)</span><span>৳'+tax.toFixed(2)+'</span></div>'
+    +'<div class="tr" style="color:#c0392b"><span>Discount'+(dReason?' ('+escH(dReason)+')':'')+'</span><span>-৳'+disc.toFixed(2)+'</span></div>'
+    +'<div class="tr tfin"><span>Total Due</span><span>৳'+total.toFixed(2)+'</span></div>'
+    +'</div></div>'
+    +'<div class="bads">'
+    +'<span class="bad" style="background:#e8f5e9;color:#2D5A27;border-color:#2D5A27">💳 '+escH(pMethod)+'</span>'
+    +'<span class="bad" style="background:'+sc[0]+';color:'+sc[1]+';border-color:'+sc[1]+'">⚡ '+escH(pStatus)+'</span>'
+    +'</div>'
+    +(notes?'<div class="nb"><strong style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#999">Clinical Notes</strong><br><br>'+escH(notes)+'</div>':'')
+    +'<div class="ft"><div class="fl">"Healing through nature, guided by science."</div>'
+    +'<div class="fr">Developed by<br><strong>নিপাতনে সিদ্ধ Softwares</strong></div></div>'
+    +'</div>'
+    +'<script>window.onload=function(){setTimeout(function(){window.print();},500);};<\/script>'
+    +'</body></html>';
+
+  var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var win = window.open(url, '_blank');
+  if (!win) {
+    var a = document.createElement('a');
+    a.href=url; a.download='Invoice-'+invNum+'.html';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast('Downloaded! Open to print/save PDF.');
+  }
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+}
+
+function escH(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var el=document.querySelector(a.getAttribute('href'));
+    if(el){e.preventDefault();window.scrollTo({top:el.offsetTop-68,behavior:'smooth'});}
+  });
+});
+</script>
+</body>
+</html>
